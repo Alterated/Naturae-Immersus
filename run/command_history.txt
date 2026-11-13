@@ -1,0 +1,21 @@
+/locate biome naturae_immersus:salt_canyon
+/locate biome minecraft:badlands
+/tp @s -255 119 -209
+/locate biome naturae_immersus:salt_canyon
+/tp ~ ~ ~20000
+/locate biome naturae_immersus:salt_canyon
+/tp @s 89 115 126
+/locate biome naturae_immersus:salt_canyon\
+/locate biome naturae_immersus:salt_canyon
+/tp @s 184 221 400
+/tp ~20000 ~ ~
+/locate biome naturae_immersus:salt_canyon
+/tp @s 20216 240 688
+/locate biome naturae_immersus:salt_canyon
+/tp @s 162 291 128
+/locate biome naturae_immersus:salt_canyon
+/tp @s -467 279 -148
+/locate biome naturae_immersus:salt_canyon
+/tp @s 811 296 -257
+/locate biome naturae_immersus:salt_canyon
+/tp @s -6 271 964

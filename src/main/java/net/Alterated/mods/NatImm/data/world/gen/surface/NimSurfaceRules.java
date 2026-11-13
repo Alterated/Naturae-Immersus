@@ -1,0 +1,96 @@
+package net.Alterated.mods.NatImm.data.world.gen.surface;
+
+import net.Alterated.mods.NatImm.NaturaeImmersus;
+import net.Alterated.mods.NatImm.data.world.gen.biome.NimBiomesHolder;
+import net.Alterated.mods.NatImm.registries.init.NimBlocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Noises;
+import net.minecraft.world.level.levelgen.SurfaceRules;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
+
+public class NimSurfaceRules {
+    private static final SurfaceRules.RuleSource SALT_CRYSTAL_RED = makeStateRule(NimBlocks.SALT_CRYSTALS_RED.get());
+
+    private static final SurfaceRules.RuleSource GRASS_BLOCK = makeStateRule(Blocks.GRASS_BLOCK);
+    private static final SurfaceRules.RuleSource DIRT = makeStateRule(Blocks.DIRT);
+
+    private static SurfaceRules.RuleSource createBand(int bottom, int top, SurfaceRules.RuleSource blockRule) {
+        SurfaceRules.ConditionSource highNoise = SurfaceRules.noiseCondition(Noises.CLAY_BANDS_OFFSET, 0.0D, 1.0D);
+        int waveOffset = 2;
+
+        SurfaceRules.RuleSource shiftedBand = SurfaceRules.ifTrue(
+                highNoise,
+                SurfaceRules.ifTrue(
+                        SurfaceRules.yBlockCheck(VerticalAnchor.absolute(bottom + waveOffset), 0),
+                        SurfaceRules.ifTrue(
+                                SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(top + waveOffset), 0)),
+                                blockRule
+                        )
+                )
+        );
+
+        SurfaceRules.RuleSource baseBand = SurfaceRules.ifTrue(
+                SurfaceRules.not(highNoise),
+                SurfaceRules.ifTrue(
+                        SurfaceRules.yBlockCheck(VerticalAnchor.absolute(bottom), 0),
+                        SurfaceRules.ifTrue(
+                                SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(top), 0)),
+                                blockRule
+                        )
+                )
+        );
+
+        return SurfaceRules.sequence(shiftedBand, baseBand);
+    }
+
+    private static SurfaceRules.RuleSource createStrata(int bottom, int variance, int top, SurfaceRules.RuleSource... blockRules) {
+        if (blockRules.length > 10) {
+            NaturaeImmersus.LOGGER.error("Warning: createStrata cannot accept more than 10 VarArgs. Length: " + blockRules.length + ".");
+            throw new IllegalArgumentException("Too many values passed into VarArgs.");
+        } else if (blockRules.length == 3 && variance > 7) {
+            NaturaeImmersus.LOGGER.warn("Warning: bands will look unnaturally large with a variance value too high and too little blockRules.");
+        } else if (blockRules.length < 2) {
+            NaturaeImmersus.LOGGER.error("Warning: bands will look unnaturally large with a variance value too high");
+            throw new IllegalArgumentException("Too little values passed into VarArgs.");
+        }
+
+        SurfaceRules.RuleSource[] bandRules = new SurfaceRules.RuleSource[blockRules.length];
+        for (int i = 0; i < blockRules.length; i++) {
+            if (i + 1 == blockRules.length) {
+                bandRules[i] = createBand(Math.min(bottom + (i * variance), top - (variance/4)), top, blockRules[i]);
+            } else {
+                bandRules[i] = createBand(bottom + (i * variance), Math.min(top, bottom + ((i + 1) * variance)), blockRules[i]);
+            }
+        }
+
+        return SurfaceRules.sequence(bandRules);
+    }
+
+    public static SurfaceRules.RuleSource makeOverworldRules() {
+        // Define your various band materials
+        SurfaceRules.RuleSource layerA = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_RED.get().defaultBlockState());
+        SurfaceRules.RuleSource layerB = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_WHITE.get().defaultBlockState());
+        SurfaceRules.RuleSource layerC = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_GREY.get().defaultBlockState());
+
+        return SurfaceRules.sequence(
+                SurfaceRules.ifTrue(
+                        SurfaceRules.isBiome(NimBiomesHolder.SALT_CANYON),
+                        SurfaceRules.sequence(
+
+                                createStrata(50, 7, 80, layerA, layerB, layerC),
+
+                                createStrata(80, 5, 110, layerA, layerB, layerC),
+
+                                createStrata(110, 8, 140, layerA, layerB, layerC),
+
+                                layerA
+                        )
+                )
+        );
+    }
+
+    private static SurfaceRules.RuleSource makeStateRule(Block block) {
+        return SurfaceRules.state(block.defaultBlockState());
+    }
+}
