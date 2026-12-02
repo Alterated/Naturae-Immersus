@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "naturae_immersus:block/redwood_log_top",
+    "side": "naturae_immersus:block/redwood_log"
+  }
+}

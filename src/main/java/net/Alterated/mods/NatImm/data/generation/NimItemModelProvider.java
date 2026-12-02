@@ -17,8 +17,7 @@ public class NimItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        simpleItem(NimItems.PLACE_HOLDER_ITEM);
-
+        simpleItem(NimItems.SALT_CRYSTALS);
     }
 
     private ItemModelBuilder simpleItem(DeferredHolder<Item, Item> item) {

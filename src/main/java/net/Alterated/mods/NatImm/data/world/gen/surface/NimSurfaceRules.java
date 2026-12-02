@@ -9,8 +9,9 @@ import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 
+import java.util.*;
+
 public class NimSurfaceRules {
-    private static final SurfaceRules.RuleSource SALT_CRYSTAL_RED = makeStateRule(NimBlocks.SALT_CRYSTALS_RED.get());
 
     private static final SurfaceRules.RuleSource GRASS_BLOCK = makeStateRule(Blocks.GRASS_BLOCK);
     private static final SurfaceRules.RuleSource DIRT = makeStateRule(Blocks.DIRT);
@@ -55,34 +56,77 @@ public class NimSurfaceRules {
             throw new IllegalArgumentException("Too little values passed into VarArgs.");
         }
 
-        SurfaceRules.RuleSource[] bandRules = new SurfaceRules.RuleSource[blockRules.length];
-        for (int i = 0; i < blockRules.length; i++) {
-            if (i + 1 == blockRules.length) {
-                bandRules[i] = createBand(Math.min(bottom + (i * variance), top - (variance/4)), top, blockRules[i]);
-            } else {
-                bandRules[i] = createBand(bottom + (i * variance), Math.min(top, bottom + ((i + 1) * variance)), blockRules[i]);
+        int count = blockRules.length;
+        SurfaceRules.RuleSource[] bandRules = new SurfaceRules.RuleSource[count];
+
+        for (int i = 0; i < count; i++) {
+            int bandBottom = (i + 1 == count)
+                    ? Math.min(bottom + (i * variance), top - (variance / 4))
+                    : bottom + (i * variance);
+            int bandTop = (i + 1 == count)
+                    ? top
+                    : Math.min(top, bottom + ((i + 1) * variance));
+
+            // Build a seeded permutation selector for this specific band using world-seeded noise
+            SurfaceRules.RuleSource[] seededChoices = new SurfaceRules.RuleSource[count];
+            for (int j = 0; j < count; j++) {
+                // Shift the noise threshold window per band 'i' so each band picks a different order
+                int shiftedIndex = (i + j) % count;
+                double minNoise = -1.0 + (2.0 * j / count);
+                double maxNoise = (j + 1 == count) ? 1.0 : -1.0 + (2.0 * (j + 1) / count);
+
+                // Wrap every choice except the fallback last one in a seeded noise condition
+                if (j + 1 < count) {
+                    seededChoices[j] = SurfaceRules.ifTrue(
+                            SurfaceRules.noiseCondition(net.minecraft.world.level.levelgen.Noises.SURFACE_SECONDARY, minNoise, maxNoise),
+                            blockRules[shiftedIndex]
+                    );
+                } else {
+                    seededChoices[j] = blockRules[shiftedIndex];
+                }
             }
+
+            bandRules[i] = createBand(bandBottom, bandTop, SurfaceRules.sequence(seededChoices));
         }
 
         return SurfaceRules.sequence(bandRules);
     }
 
     public static SurfaceRules.RuleSource makeOverworldRules() {
-        // Define your various band materials
+
         SurfaceRules.RuleSource layerA = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_RED.get().defaultBlockState());
         SurfaceRules.RuleSource layerB = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_WHITE.get().defaultBlockState());
         SurfaceRules.RuleSource layerC = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_GREY.get().defaultBlockState());
+        SurfaceRules.RuleSource layerD = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_GREEN.get().defaultBlockState());
+        SurfaceRules.RuleSource layerE = SurfaceRules.state(NimBlocks.SALT_CRYSTALS_BLACK.get().defaultBlockState());
 
         return SurfaceRules.sequence(
                 SurfaceRules.ifTrue(
                         SurfaceRules.isBiome(NimBiomesHolder.SALT_CANYON),
                         SurfaceRules.sequence(
 
-                                createStrata(50, 7, 80, layerA, layerB, layerC),
+                                createStrata(50, 7, 80, layerA, layerB, layerC, layerD, layerE),
 
-                                createStrata(80, 5, 110, layerA, layerB, layerC),
+                                createStrata(80, 5, 110, layerA, layerB, layerC, layerD, layerE),
 
-                                createStrata(110, 8, 140, layerA, layerB, layerC),
+                                createStrata(110, 8, 140, layerA, layerB, layerC, layerD, layerE),
+
+                                createStrata(140, 8, 170, layerA, layerB, layerC, layerD, layerE),
+
+                                layerA
+                        )
+                ),
+                SurfaceRules.ifTrue(
+                        SurfaceRules.isBiome(NimBiomesHolder.SALT_CAVES),
+                        SurfaceRules.sequence(
+
+                                createStrata(-30, 7, 0, layerA, layerB, layerC, layerD, layerE),
+
+                                createStrata(0, 5, 30, layerA, layerB, layerC, layerD, layerE),
+
+                                createStrata(30, 8, 60, layerA, layerB, layerC, layerD, layerE),
+
+                                createStrata(60, 8, 90, layerA, layerB, layerC, layerD, layerE),
 
                                 layerA
                         )

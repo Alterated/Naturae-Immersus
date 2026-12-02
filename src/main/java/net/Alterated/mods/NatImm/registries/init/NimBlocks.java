@@ -1,10 +1,12 @@
 package net.Alterated.mods.NatImm.registries.init;
 
 import net.Alterated.mods.NatImm.NaturaeImmersus;
+import net.Alterated.mods.NatImm.data.world.features.tree.NimTreeGrower;
+import net.Alterated.mods.NatImm.registries.registry.block.wood.FlammableRotatedWoodBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -30,7 +32,7 @@ public class NimBlocks {
             BLOCKS.register(
                     "salt_crystals_white",
                     () -> new Block(BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.TERRACOTTA_RED)
+                            .mapColor(MapColor.TERRACOTTA_WHITE)
                             .strength(0.75F)
                             .explosionResistance(0.37F)
                             .destroyTime(0.75F)
@@ -41,7 +43,7 @@ public class NimBlocks {
             BLOCKS.register(
                     "salt_crystals_grey",
                     () -> new Block(BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.TERRACOTTA_RED)
+                            .mapColor(MapColor.TERRACOTTA_GRAY)
                             .strength(0.75F)
                             .explosionResistance(0.37F)
                             .destroyTime(0.75F)
@@ -52,7 +54,7 @@ public class NimBlocks {
             BLOCKS.register(
                     "salt_crystals_green",
                     () -> new Block(BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.TERRACOTTA_RED)
+                            .mapColor(MapColor.TERRACOTTA_GREEN)
                             .strength(0.75F)
                             .explosionResistance(0.37F)
                             .destroyTime(0.75F)
@@ -63,10 +65,39 @@ public class NimBlocks {
             BLOCKS.register(
                     "salt_crystals_black",
                     () -> new Block(BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.TERRACOTTA_RED)
+                            .mapColor(MapColor.TERRACOTTA_BLACK)
                             .strength(0.75F)
                             .explosionResistance(0.37F)
                             .destroyTime(0.75F)
+                    )
+            );
+
+    public static final DeferredHolder<Block, Block> REDWOOD_LOG =
+            BLOCKS.register(
+                    "redwood_log",
+                    () -> new FlammableRotatedWoodBlock(
+                            5,
+                            5,
+                            BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)
+                    )
+            );
+    public static final DeferredHolder<Block, Block> REDWOOD_LEAVES =
+            BLOCKS.register(
+                    "redwood_leaves",
+                    () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES))
+            );
+    public static final DeferredHolder<Block, Block> REDWOOD_SAPLING =
+            BLOCKS.register(
+                    "redwood_sapling",
+                    () -> new SaplingBlock(
+                            NimTreeGrower.REDWOOD,
+                            BlockBehaviour.Properties.of()
+                                    .noCollission()
+                                    .mapColor(MapColor.PLANT)
+                                    .ignitedByLava()
+                                    .instabreak()
+                                    .sound(SoundType.GRASS)
+                                    .noOcclusion()
                     )
             );
 

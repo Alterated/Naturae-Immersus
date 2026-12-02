@@ -3,7 +3,11 @@ package net.Alterated.mods.NatImm.data.generation.lang;
 import net.Alterated.mods.NatImm.registries.init.NimBlocks;
 import net.Alterated.mods.NatImm.registries.init.NimItems;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.data.LanguageProvider;
+
+import java.util.function.Supplier;
 
 public class NimEnUsProvider extends LanguageProvider {
     public NimEnUsProvider(PackOutput output, String modid) {
@@ -22,7 +26,11 @@ public class NimEnUsProvider extends LanguageProvider {
         add(NimBlocks.SALT_CRYSTALS_GREEN.get(), "Green Salt Crystal Block");
         add(NimBlocks.SALT_CRYSTALS_BLACK.get(), "Black Salt Crystal Block");
 
+        add(NimBlocks.REDWOOD_LOG.get(), "Redwood Logs");
+        add(NimBlocks.REDWOOD_LEAVES.get(), "Redwood Leaves");
+        add(NimBlocks.REDWOOD_SAPLING.get(), "Redwood Sapling");
+
         // Items
-        add(NimItems.PLACE_HOLDER_ITEM.get(), "PlaceHolder Item");
+        add(NimItems.SALT_CRYSTALS.get(), "Salt Crystals");
     }
 }

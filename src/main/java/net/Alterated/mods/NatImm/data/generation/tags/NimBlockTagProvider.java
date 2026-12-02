@@ -6,6 +6,7 @@ import net.Alterated.mods.NatImm.registries.init.NimTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
@@ -28,5 +29,11 @@ public class NimBlockTagProvider extends BlockTagsProvider {
                 .add(NimBlocks.SALT_CRYSTALS_GREY.getKey())
                 .add(NimBlocks.SALT_CRYSTALS_GREEN.getKey())
                 .add(NimBlocks.SALT_CRYSTALS_BLACK.getKey());
+
+        tag(BlockTags.LOGS_THAT_BURN)
+                .add(NimBlocks.REDWOOD_LOG.getKey());
+
+        tag(BlockTags.LEAVES)
+                .add(NimBlocks.REDWOOD_LEAVES.getKey());
     }
 }
